@@ -1,0 +1,13 @@
+package readiness
+
+import (
+ "math"
+ "sort"
+ "trustai/backend/internal/domain"
+)
+var weights=map[string]float64{"normal":1,"high":2,"critical":3}
+var multipliers=map[string]float64{"not_started":0,"in_progress":.25,"completed":.5,"verified":1}
+func normalized(p domain.TaskProgress)(string,bool){if p.Status=="not_applicable"&&p.NotApplicableReason!=""{return "not_started",true};if p.Status=="verified"&&len(p.Evidence)==0{return "completed",false};if _,ok:=multipliers[p.Status];!ok{return "not_started",false};return p.Status,false}
+func point(defs []domain.TaskDefinition, pm map[string]domain.TaskProgress)domain.Points{p:=domain.Points{};for _,d:=range defs{s,excluded:=normalized(pm[d.ID]);if excluded{continue};w:=weights[d.Priority];p.Possible+=w;p.Earned+=w*multipliers[s]};return p}
+func scope(defs []domain.TaskDefinition,pm map[string]domain.TaskProgress)*domain.ScopeScore{if len(defs)==0{return nil};p:=point(defs,pm);v:=0;if p.Possible>0{v=int(math.Round(p.Earned/p.Possible*100))};return &domain.ScopeScore{Score:v,Points:p}}
+func Calculate(defs []domain.TaskDefinition,progress []domain.TaskProgress)domain.Readiness{unique:=[]domain.TaskDefinition{};seen:=map[string]bool{};for _,d:=range defs{if !seen[d.ID]{seen[d.ID]=true;unique=append(unique,d)}};pm:=map[string]domain.TaskProgress{};for _,p:=range progress{pm[p.TaskID]=p};all:=point(unique,pm);raw:=0;if all.Possible>0{raw=int(math.Round(all.Earned/all.Possible*100))};blockers:=[]domain.TaskDefinition{};for _,d:=range unique{s,excluded:=normalized(pm[d.ID]);if d.Priority=="critical"&&!excluded&&s!="verified"{blockers=append(blockers,d)}};overall:=raw;label:="Initial";if len(blockers)>0{if overall>69{overall=69};label="Blocked"}else if overall>=85{label="Audit-ready"}else if overall>=70{label="Managed"}else if overall>=40{label="Developing"};isoDefs,nistDefs:=[]domain.TaskDefinition{},[]domain.TaskDefinition{};cats:=map[string][]domain.TaskDefinition{};for _,d:=range unique{if len(d.ISORefs)>0{isoDefs=append(isoDefs,d)};if len(d.NISTRefs)>0{nistDefs=append(nistDefs,d)};cats[d.Category]=append(cats[d.Category],d)};catScores:=map[string]domain.ScopeScore{};for name,items:=range cats{if s:=scope(items,pm);s!=nil{catScores[name]=*s}};next:=append([]domain.TaskDefinition{},unique...);sort.SliceStable(next,func(i,j int)bool{return weights[next[i].Priority]>weights[next[j].Priority]});filtered:=next[:0];for _,d:=range next{s,excluded:=normalized(pm[d.ID]);if !excluded&&s!="verified"{filtered=append(filtered,d);if len(filtered)==3{break}}};return domain.Readiness{RawOverall:raw,Overall:overall,Label:label,OverallPoints:all,ISO:scope(isoDefs,pm),NIST:scope(nistDefs,pm),Categories:catScores,Blockers:blockers,NextActions:filtered}}

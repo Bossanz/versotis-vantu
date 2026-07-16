@@ -1,0 +1,3 @@
+[submodule "aws-iso42001-governance-framework"]
+	path = aws-iso42001-governance-framework
+	url = https://github.com/maha-sachin/aws-iso42001-governance-framework.git

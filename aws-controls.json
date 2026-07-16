@@ -1,0 +1,6 @@
+{
+  "iam": "least privilege access policy enabled",
+  "cloudtrail": "logging and traceability enabled",
+  "guardrail": "human oversight safety control enabled",
+  "risk": "impact assessment and residual risk reviewed"
+}

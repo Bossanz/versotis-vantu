@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.pnpm-store/
+.gocache/
+.gomodcache/
+.gopath/
+.superpowers/
+
+*.log
+*.exe
+*.tsbuildinfo
+
+backend-api.*.log
+trustai-api.*.log
+
+.DS_Store
+Thumbs.db

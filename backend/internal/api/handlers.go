@@ -1,0 +1,14 @@
+package api
+import("errors";"net/http";"github.com/gin-gonic/gin";"trustai/backend/internal/domain";"trustai/backend/internal/service";"trustai/backend/internal/store")
+type handler struct{s *service.Service}
+func identity(c *gin.Context)(string,string){org,_:=c.Get("organizationID");actor,_:=c.Get("actorID");return org.(string),actor.(string)}
+func fail(c *gin.Context,err error){status,code,msg:=500,"internal_error","The request could not be completed.";if errors.Is(err,store.ErrNotFound){status,code,msg=404,"not_found","The requested resource was not found."}else if errors.Is(err,service.ErrValidation){status,code,msg=422,"validation_error","The request contains invalid data."};c.JSON(status,gin.H{"error":gin.H{"code":code,"message":msg}})}
+func(h handler)createScope(c *gin.Context){var in domain.Scope;if err:=c.ShouldBindJSON(&in);err!=nil{fail(c,service.ErrValidation);return};org,actor:=identity(c);scope,r,err:=h.s.CreateScope(c,org,actor,in);if err!=nil{fail(c,err);return};c.JSON(http.StatusCreated,gin.H{"scope":scope,"readiness":r})}
+func(h handler)getScope(c *gin.Context){org,_:=identity(c);scope,r,err:=h.s.GetScope(c,org,c.Param("id"));if err!=nil{fail(c,err);return};c.JSON(200,gin.H{"scope":scope,"readiness":r})}
+func(h handler)deleteScope(c *gin.Context){org,_:=identity(c);if err:=h.s.DeleteScope(c,org,c.Param("id"));err!=nil{fail(c,err);return};c.Status(204)}
+func(h handler)tasks(c *gin.Context){org,_:=identity(c);tasks,err:=h.s.Tasks(c,org,c.Param("id"));if err!=nil{fail(c,err);return};c.JSON(200,gin.H{"tasks":tasks})}
+func(h handler)updateTask(c *gin.Context){var in struct{Status string `json:"status"`;NotApplicableReason string `json:"notApplicableReason"`};if c.ShouldBindJSON(&in)!=nil{fail(c,service.ErrValidation);return};org,actor:=identity(c);task,r,err:=h.s.UpdateTask(c,org,actor,c.Param("id"),c.Param("taskId"),in.Status,in.NotApplicableReason);if err!=nil{fail(c,err);return};c.JSON(200,gin.H{"task":task,"readiness":r})}
+func(h handler)addEvidence(c *gin.Context){var in struct{Label string `json:"label"`;Note string `json:"note"`};if c.ShouldBindJSON(&in)!=nil{fail(c,service.ErrValidation);return};org,actor:=identity(c);task,r,err:=h.s.AddEvidence(c,org,actor,c.Param("id"),c.Param("taskId"),in.Label,in.Note);if err!=nil{fail(c,err);return};c.JSON(201,gin.H{"task":task,"readiness":r})}
+func(h handler)removeEvidence(c *gin.Context){org,actor:=identity(c);task,r,err:=h.s.RemoveEvidence(c,org,actor,c.Param("id"),c.Param("taskId"),c.Param("evidenceId"));if err!=nil{fail(c,err);return};c.JSON(200,gin.H{"task":task,"readiness":r})}
+func(h handler)getReadiness(c *gin.Context){org,_:=identity(c);r,err:=h.s.Readiness(c,org,c.Param("id"));if err!=nil{fail(c,err);return};c.JSON(200,r)}
+func(h handler)audit(c *gin.Context){org,_:=identity(c);events,err:=h.s.AuditEvents(c,org,c.Param("id"));if err!=nil{fail(c,err);return};c.JSON(200,gin.H{"events":events})}

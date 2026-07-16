@@ -1,0 +1,5 @@
+type Option = { value: string; label: string; description?: string };
+
+export function ChoiceGroup({ legend, name, options, selected, multiple = false, error, onChange }: { legend: string; name: string; options: Option[]; selected: string[]; multiple?: boolean; error?: string; onChange: (values: string[]) => void }) {
+  return <fieldset className="choice-group" aria-describedby={error ? `${name}-error` : undefined}><legend>{legend}</legend><div className="choice-grid">{options.map((option) => { const checked = selected.includes(option.value); return <label className={`choice ${checked ? 'is-selected' : ''}`} key={option.value}><input type={multiple ? 'checkbox' : 'radio'} name={name} value={option.value} checked={checked} onChange={() => onChange(multiple ? checked ? selected.filter((value) => value !== option.value) : [...selected, option.value] : [option.value])} /><span><strong>{option.label}</strong>{option.description && <small>{option.description}</small>}</span></label>; })}</div>{error && <p id={`${name}-error`} className="error" role="alert">{error}</p>}</fieldset>;
+}

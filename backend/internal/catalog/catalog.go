@@ -1,0 +1,19 @@
+package catalog
+
+import "trustai/backend/internal/domain"
+const ID="trustai-starter-2026.1"
+var Tasks=[]domain.TaskDefinition{
+{ID:"GOV-01",Title:"Approve an AI governance policy",Description:"Define owners and decision rights.",Category:"Governance",Priority:"critical",ISORefs:[]string{"5.2"},NISTRefs:[]string{"GOVERN 1.1"},EvidenceSuggestions:[]string{"Approved AI policy"},Source:"trustai"},
+{ID:"INV-01",Title:"Document the AI system and intended purpose",Description:"Record scope, users, limitations, and owner.",Category:"Context",Priority:"high",ISORefs:[]string{"4.1"},NISTRefs:[]string{"MAP 1.1"},EvidenceSuggestions:[]string{"AI system inventory"},Source:"trustai"},
+{ID:"GOV-001",Title:"Complete an AI impact assessment",Description:"Assess users, rights, safety, and impacts.",Category:"Risk & impact",Priority:"critical",ISORefs:[]string{"A.5.2"},NISTRefs:[]string{"MAP 3.5"},EvidenceSuggestions:[]string{"Impact assessment"},Source:"aws-reference"},
+{ID:"GOV-002",Title:"Rate and accept residual AI risk",Description:"Record risk, mitigations, owner, and acceptance.",Category:"Risk & impact",Priority:"critical",ISORefs:[]string{"6.1.2"},NISTRefs:[]string{"MANAGE 1.1"},EvidenceSuggestions:[]string{"Risk register"},Source:"aws-reference"},
+{ID:"DG-001",Title:"Establish data governance controls",Description:"Document classification, lineage, access, and retention.",Category:"Data governance",Priority:"high",ISORefs:[]string{"A.7.4"},NISTRefs:[]string{"MAP 2.3"},EvidenceSuggestions:[]string{"Data inventory"},Source:"aws-reference"},
+{ID:"FAIR-01",Title:"Assess bias and fairness",Description:"Define groups, metrics, thresholds, and outcomes.",Category:"Responsible AI",Priority:"high",ISORefs:[]string{"A.8.4"},NISTRefs:[]string{"MEASURE 2.11"},EvidenceSuggestions:[]string{"Bias test report"},Source:"trustai"},
+{ID:"RAI-001",Title:"Implement human oversight and safety controls",Description:"Define override, guardrails, and safe failure.",Category:"Responsible AI",Priority:"critical",ISORefs:[]string{"A.8.4"},NISTRefs:[]string{"MANAGE 2.4"},EvidenceSuggestions:[]string{"Oversight procedure"},Source:"aws-reference"},
+{ID:"TR-001",Title:"Enable logging and traceability",Description:"Retain decision and change records.",Category:"Transparency",Priority:"high",ISORefs:[]string{"A.7.2"},NISTRefs:[]string{"MEASURE 2.5"},EvidenceSuggestions:[]string{"Logging configuration"},Source:"aws-reference"},
+{ID:"SEC-001",Title:"Apply least privilege and AI security controls",Description:"Restrict access and monitor threats.",Category:"Security",Priority:"high",ISORefs:[]string{"A.7.3"},NISTRefs:[]string{"MANAGE 2.3"},EvidenceSuggestions:[]string{"Access review"},Source:"aws-reference"},
+{ID:"VAL-01",Title:"Validate the AI system before release",Description:"Record performance, safety, and acceptance criteria.",Category:"Validation",Priority:"high",ISORefs:[]string{"8.4"},NISTRefs:[]string{"MEASURE 1.1"},EvidenceSuggestions:[]string{"Validation report"},Source:"trustai"},
+{ID:"GOV-003",Title:"Capture production approval",Description:"Record approver, decision, and change ticket.",Category:"Deployment",Priority:"critical",ISORefs:[]string{"8.1"},NISTRefs:[]string{"MANAGE 1.3"},EvidenceSuggestions:[]string{"Approval record"},Source:"aws-reference"},
+{ID:"MON-01",Title:"Monitor performance, drift, and incidents",Description:"Define indicators, alerts, and response.",Category:"Monitoring",Priority:"high",ISORefs:[]string{"9.1"},NISTRefs:[]string{"MANAGE 4.1"},EvidenceSuggestions:[]string{"Monitoring plan"},Source:"trustai"},
+{ID:"RET-01",Title:"Plan retirement and evidence retention",Description:"Define decommission and audit preservation.",Category:"Lifecycle",Priority:"normal",ISORefs:[]string{"A.6.2.8"},NISTRefs:[]string{"MANAGE 4.3"},EvidenceSuggestions:[]string{"Retirement procedure"},Source:"trustai"},
+}
